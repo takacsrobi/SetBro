@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:SetBro"
+             x:Class="SetBro.WorkoutEditPage"
+             x:DataType="local:WorkoutEditPageViewModel"
+             Title="Edzés szerkesztése">
+    <ScrollView>
+        <VerticalStackLayout Spacing="10" Padding="15">
+            <Label Text="Edzés neve" FontAttributes="Bold" />
+            <Entry Text="{Binding Workout.Name}"
+                   Placeholder="pl. Mell és tricepsz"
+                   MaxLength="80"
+                   BackgroundColor="#121824" />
+
+            <Label Text="Dátum" FontAttributes="Bold" />
+            <DatePicker Date="{Binding Workout.Date}"
+                        BackgroundColor="#121824" />
+
+            <Label Text="Megjegyzés" FontAttributes="Bold" />
+            <Editor Text="{Binding Workout.Notes}"
+                    Placeholder="Opcionális megjegyzés az edzéshez..."
+                    HeightRequest="100"
+                    BackgroundColor="#121824" />
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,15,0,0">
+                <Button Grid.Column="0"
+                        Text="Mentés"
+                        FontAttributes="Bold"
+                        Command="{Binding SaveCommand}" />
+                <Button Grid.Column="1"
+                        Text="Mégse"
+                        BackgroundColor="#1A2333"
+                        TextColor="White"
+                        Command="{Binding CancelCommand}" />
+            </Grid>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

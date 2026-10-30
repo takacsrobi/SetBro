@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:SetBro"
+             x:Class="SetBro.MainPage"
+             x:DataType="local:MainPageViewModel"
+             Title="Edzéseim">
+
+    <ContentPage.Resources>
+        <local:StringNotEmptyConverter x:Key="NotEmptyConverter" />
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12" Padding="15">
+
+        <Border Grid.Row="0" BackgroundColor="#121824" Stroke="#243047" StrokeShape="RoundRectangle 10" Padding="5,0">
+            <SearchBar Placeholder="Keresés edzésnév alapján..."
+                       Text="{Binding SearchText}" />
+        </Border>
+
+        <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding Workouts}"
+                        SelectedItem="{Binding SelectedWorkout}"
+                        SelectionMode="Single">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout VerticalOptions="Center" Padding="20" Spacing="6">
+                    <Label Text="Még nincs rögzített edzés."
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="Kattints az Új edzés gombra az első edzés felvételéhez!"
+                           TextColor="#94A3B8"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="local:Workout">
+                    <Border Margin="0,5" Padding="12" Stroke="#243047" StrokeShape="RoundRectangle 10" BackgroundColor="#121824">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup Name="CommonStates">
+                                <VisualState Name="Normal">
+                                    <VisualState.Setters>
+                                        <Setter Property="BackgroundColor" Value="#121824" />
+                                        <Setter Property="Stroke" Value="#243047" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState Name="Selected">
+                                    <VisualState.Setters>
+                                        <Setter Property="BackgroundColor" Value="#172A4A" />
+                                        <Setter Property="Stroke" Value="#3B82F6" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                <Label Text="{Binding Name}" FontSize="18" FontAttributes="Bold" />
+                                <Label Text="{Binding Date, StringFormat='{0:yyyy. MM. dd.}'}" TextColor="#60A5FA" />
+                                <Label Text="{Binding Notes}"
+                                       TextColor="#94A3B8"
+                                       MaxLines="2"
+                                       IsVisible="{Binding Notes, Converter={StaticResource NotEmptyConverter}}" />
+                            </VerticalStackLayout>
+                            <Label Grid.Column="1"
+                                   Text="›"
+                                   FontSize="24"
+                                   TextColor="#60A5FA"
+                                   VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Button Grid.Row="2"
+                Text="+ Új edzés"
+                FontAttributes="Bold"
+                Command="{Binding NewWorkoutCommand}" />
+
+    </Grid>
+</ContentPage>

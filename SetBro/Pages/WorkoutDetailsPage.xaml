@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:SetBro"
+             x:Class="SetBro.WorkoutDetailsPage"
+             x:DataType="local:WorkoutDetailsPageViewModel"
+             Shell.NavBarIsVisible="False"
+             Title="{Binding PageTitle}">
+
+    <ContentPage.Resources>
+        <local:StringNotEmptyConverter x:Key="NotEmptyConverter" />
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="10" Padding="15">
+
+        <!-- Kompakt fejléc: visszalépés, edzés címe és kis műveleti fülek -->
+        <VerticalStackLayout Grid.Row="0" Spacing="4">
+            <FlexLayout Wrap="Wrap" AlignItems="Center" JustifyContent="Start">
+                <Button Text="← Vissza"
+                        Padding="10,5"
+                        Margin="0,2,10,2"
+                        FontSize="12"
+                        CornerRadius="6"
+                        MinimumHeightRequest="30"
+                        MinimumWidthRequest="0"
+                        BackgroundColor="#1A2333"
+                        TextColor="White"
+                        Command="{Binding BackCommand}" />
+
+                <Label Text="{Binding PageTitle}"
+                       FontSize="20"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center"
+                       Margin="0,2,12,2" />
+
+                <HorizontalStackLayout Spacing="6" Margin="0,2,0,2">
+                    <Button Text="Megosztás"
+                            Padding="10,5"
+                            FontSize="12"
+                            CornerRadius="6"
+                            MinimumHeightRequest="28"
+                            MinimumWidthRequest="0"
+                            BackgroundColor="#1D4ED8"
+                            TextColor="White"
+                            Command="{Binding ShareCommand}" />
+                    <Button Text="Szerkesztés"
+                            Padding="10,5"
+                            FontSize="12"
+                            CornerRadius="6"
+                            MinimumHeightRequest="28"
+                            MinimumWidthRequest="0"
+                            BackgroundColor="#1A2333"
+                            TextColor="White"
+                            Command="{Binding EditWorkoutCommand}" />
+                    <Button Text="Edzés törlése"
+                            Padding="10,5"
+                            FontSize="12"
+                            CornerRadius="6"
+                            MinimumHeightRequest="28"
+                            MinimumWidthRequest="0"
+                            BackgroundColor="#7F1D1D"
+                            TextColor="White"
+                            Command="{Binding DeleteWorkoutCommand}" />
+                </HorizontalStackLayout>
+            </FlexLayout>
+
+            <HorizontalStackLayout Spacing="12">
+                <Label Text="{Binding Workout.Date, StringFormat='{0:yyyy. MM. dd.}'}"
+                       FontSize="13"
+                       TextColor="#60A5FA" />
+                <Label Text="{Binding Workout.Notes}"
+                       FontSize="13"
+                       TextColor="#94A3B8"
+                       MaxLines="1"
+                       LineBreakMode="TailTruncation"
+                       IsVisible="{Binding Workout.Notes, Converter={StaticResource NotEmptyConverter}}" />
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+
+        <!-- Az edzés gyakorlatainak listája -->
+        <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding Exercises}"
+                        SelectedItem="{Binding SelectedExercise}"
+                        SelectionMode="Single">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout VerticalOptions="Center" Padding="20" Spacing="6">
+                    <Label Text="Ehhez az edzéshez még nincs gyakorlat."
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="Adj hozzá újat, vagy válassz a korábbi gyakorlatok közül!"
+                           TextColor="#94A3B8"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="local:ExerciseEntry">
+                    <Border Margin="0,5" Padding="12" Stroke="#243047" StrokeShape="RoundRectangle 10" BackgroundColor="#121824">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup Name="CommonStates">
+                                <VisualState Name="Normal">
+                                    <VisualState.Setters>
+                                        <Setter Property="BackgroundColor" Value="#121824" />
+                                        <Setter Property="Stroke" Value="#243047" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState Name="Selected">
+                                    <VisualState.Setters>
+                                        <Setter Property="BackgroundColor" Value="#172A4A" />
+                                        <Setter Property="Stroke" Value="#3B82F6" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <VerticalStackLayout Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Grid.Column="0" Text="{Binding Name}" FontSize="17" FontAttributes="Bold" />
+                                <Label Grid.Column="1" Text="{Binding Summary}" TextColor="#60A5FA" FontAttributes="Bold" />
+                            </Grid>
+                            <Label Text="{Binding Notes}"
+                                   TextColor="#94A3B8"
+                                   IsVisible="{Binding Notes, Converter={StaticResource NotEmptyConverter}}" />
+                            <Image Source="{Binding PhotoPath}"
+                                   IsVisible="{Binding HasPhoto}"
+                                   HeightRequest="160"
+                                   Aspect="AspectFit" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Korábban használt gyakorlat típusok listája, ahonnan gyorsan hozzá lehet adni -->
+        <Border Grid.Row="2"
+                Padding="10"
+                Stroke="#243047"
+                StrokeShape="RoundRectangle 10"
+                BackgroundColor="#121824"
+                IsVisible="{Binding HasPreviousExercises}">
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Korábban használt gyakorlatok:" FontSize="13" TextColor="#94A3B8" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <CollectionView Grid.Column="0"
+                                    ItemsSource="{Binding PreviousExerciseNames}"
+                                    SelectedItem="{Binding SelectedPreviousName}"
+                                    SelectionMode="Single"
+                                    ItemsLayout="HorizontalList"
+                                    HeightRequest="42">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Border Margin="0,0,8,0" Padding="12,8" Stroke="#243047" StrokeShape="RoundRectangle 8" BackgroundColor="#1A2333">
+                                    <VisualStateManager.VisualStateGroups>
+                                        <VisualStateGroup Name="CommonStates">
+                                            <VisualState Name="Normal">
+                                                <VisualState.Setters>
+                                                    <Setter Property="BackgroundColor" Value="#1A2333" />
+                                                    <Setter Property="Stroke" Value="#243047" />
+                                                </VisualState.Setters>
+                                            </VisualState>
+                                            <VisualState Name="Selected">
+                                                <VisualState.Setters>
+                                                    <Setter Property="BackgroundColor" Value="#172A4A" />
+                                                    <Setter Property="Stroke" Value="#3B82F6" />
+                                                </VisualState.Setters>
+                                            </VisualState>
+                                        </VisualStateGroup>
+                                    </VisualStateManager.VisualStateGroups>
+                                    <Label Text="{Binding .}" VerticalOptions="Center" />
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                    <Button Grid.Column="1"
+                            Text="+ Hozzáadás"
+                            Padding="10,8"
+                            FontSize="13"
+                            Command="{Binding AddPreviousExerciseCommand}" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Gyakorlat műveletek -->
+        <Grid Grid.Row="3" ColumnDefinitions="1.3*,1*,0.85*" ColumnSpacing="6">
+            <Button Grid.Column="0"
+                    Text="+ Új gyakorlat"
+                    Padding="6,10"
+                    FontSize="13"
+                    FontAttributes="Bold"
+                    Command="{Binding AddExerciseCommand}" />
+            <Button Grid.Column="1"
+                    Text="Szerkesztés"
+                    Padding="6,10"
+                    FontSize="13"
+                    BackgroundColor="#1A2333"
+                    TextColor="White"
+                    Command="{Binding EditExerciseCommand}" />
+            <Button Grid.Column="2"
+                    Text="Törlés"
+                    Padding="6,10"
+                    FontSize="13"
+                    BackgroundColor="#7F1D1D"
+                    TextColor="White"
+                    Command="{Binding DeleteExerciseCommand}" />
+        </Grid>
+
+    </Grid>
+</ContentPage>

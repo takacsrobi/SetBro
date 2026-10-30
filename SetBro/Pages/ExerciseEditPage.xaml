@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:SetBro"
+             x:Class="SetBro.ExerciseEditPage"
+             x:DataType="local:ExerciseEditPageViewModel"
+             Title="Gyakorlat szerkesztése">
+
+    <ContentPage.Resources>
+        <local:StringNotEmptyConverter x:Key="NotEmptyConverter" />
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="10" Padding="15">
+
+            <!-- Korábban használt gyakorlatok gyorsválasztó listája -->
+            <VerticalStackLayout Spacing="6" IsVisible="{Binding HasPreviousExercises}">
+                <Label Text="Korábban használt gyakorlatok (koppints a kitöltéshez):" FontAttributes="Bold" />
+                <CollectionView ItemsSource="{Binding PreviousExerciseNames}"
+                                SelectedItem="{Binding SelectedPreviousName}"
+                                SelectionMode="Single"
+                                ItemsLayout="HorizontalList"
+                                HeightRequest="42">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <Border Margin="0,0,8,0" Padding="12,8" Stroke="#243047" StrokeShape="RoundRectangle 8" BackgroundColor="#121824">
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup Name="CommonStates">
+                                        <VisualState Name="Normal">
+                                            <VisualState.Setters>
+                                                <Setter Property="BackgroundColor" Value="#121824" />
+                                                <Setter Property="Stroke" Value="#243047" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState Name="Selected">
+                                            <VisualState.Setters>
+                                                <Setter Property="BackgroundColor" Value="#172A4A" />
+                                                <Setter Property="Stroke" Value="#3B82F6" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                                <Label Text="{Binding .}" VerticalOptions="Center" />
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+
+            <Label Text="{Binding LastUsedInfo}"
+                   TextColor="#60A5FA"
+                   IsVisible="{Binding LastUsedInfo, Converter={StaticResource NotEmptyConverter}}" />
+
+            <Label Text="Gyakorlat neve" FontAttributes="Bold" />
+            <Entry Text="{Binding Exercise.Name}"
+                   Placeholder="pl. Fekvenyomás"
+                   MaxLength="80"
+                   BackgroundColor="#121824" />
+
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                    <Label Text="Sorozat" FontAttributes="Bold" />
+                    <Entry Text="{Binding SetsText}"
+                           Keyboard="Numeric"
+                           Placeholder="3"
+                           BackgroundColor="#121824" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                    <Label Text="Ismétlés" FontAttributes="Bold" />
+                    <Entry Text="{Binding RepsText}"
+                           Keyboard="Numeric"
+                           Placeholder="8"
+                           BackgroundColor="#121824" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Grid.Column="2" Spacing="4">
+                    <Label Text="Súly (kg)" FontAttributes="Bold" />
+                    <Entry Text="{Binding WeightText}"
+                           Keyboard="Numeric"
+                           Placeholder="60"
+                           BackgroundColor="#121824" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <Label Text="Megjegyzés" FontAttributes="Bold" />
+            <Editor Text="{Binding Exercise.Notes}"
+                    Placeholder="pl. Ülés 4-es fokozatban (nem kötelező)"
+                    HeightRequest="80"
+                    BackgroundColor="#121824" />
+
+            <!-- Fénykép készítése, cseréje és eltávolítása -->
+            <Label Text="Gép vagy beállítás fotója" FontAttributes="Bold" Margin="0,5,0,0" />
+            <Image Source="{Binding Exercise.PhotoPath}"
+                   IsVisible="{Binding Exercise.HasPhoto}"
+                   HeightRequest="200"
+                   Aspect="AspectFit" />
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Grid.Column="0"
+                        Text="Fotó készítése"
+                        BackgroundColor="#1A2333"
+                        TextColor="White"
+                        Command="{Binding TakePhotoCommand}" />
+                <Button Grid.Column="1"
+                        Text="Kép kiválasztása"
+                        BackgroundColor="#1A2333"
+                        TextColor="White"
+                        Command="{Binding PickPhotoCommand}" />
+            </Grid>
+
+            <Button Text="Fotó eltávolítása"
+                    IsVisible="{Binding Exercise.HasPhoto}"
+                    BackgroundColor="#7F1D1D"
+                    TextColor="White"
+                    Command="{Binding RemovePhotoCommand}" />
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,15,0,0">
+                <Button Grid.Column="0"
+                        Text="Mentés"
+                        FontAttributes="Bold"
+                        Command="{Binding SaveCommand}" />
+                <Button Grid.Column="1"
+                        Text="Mégse"
+                        BackgroundColor="#1A2333"
+                        TextColor="White"
+                        Command="{Binding CancelCommand}" />
+            </Grid>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
